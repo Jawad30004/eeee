@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Endoplasmic Reticulum Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'media',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth transitions for interactive elements */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 min-h-screen flex items-center justify-center p-4 selection:bg-blue-200 selection:text-blue-900">
+
+    <div id="app-container" class="w-full max-w-2xl bg-white dark:bg-slate-800 rounded-3xl shadow-xl overflow-hidden transition-all duration-300">
+        
+        <!-- Header -->
+        <div class="bg-blue-600 dark:bg-blue-700 p-6 text-white text-center relative">
+            <h1 class="text-2xl font-bold">Endoplasmic Reticulum Quiz</h1>
+            <p class="text-blue-100 mt-2 text-sm">Test your knowledge of ER structure and compartments</p>
+            
+            <!-- Progress Bar -->
+            <div id="progress-container" class="absolute bottom-0 left-0 w-full h-1.5 bg-blue-800">
+                <div id="progress-bar" class="h-full bg-blue-300 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Content Area -->
+        <div class="p-6 md:p-8">
+            
+            <!-- Question Screen -->
+            <div id="quiz-screen" class="fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="question-counter" class="text-sm font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase">Question 1 / 10</span>
+                    <span id="score-display" class="text-sm font-semibold text-blue-600 dark:text-blue-400">Score: 0</span>
+                </div>
+
+                <h2 id="question-text" class="text-xl md:text-2xl font-semibold mb-6 leading-relaxed"></h2>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options injected via JS -->
+                </div>
+
+                <!-- Feedback Area -->
+                <div id="feedback-container" class="mt-6 hidden rounded-xl p-4 border text-sm md:text-base fade-in">
+                    <div id="feedback-title" class="font-bold mb-1"></div>
+                    <div id="feedback-rationale" class="text-slate-700 dark:text-slate-300"></div>
+                </div>
+
+                <button id="next-btn" class="hidden mt-6 w-full bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 font-bold py-3 px-4 rounded-xl hover:bg-slate-700 dark:hover:bg-slate-200 transition-colors duration-200 fade-in shadow-sm">
+                    Next Question
+                </button>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="results-screen" class="hidden text-center py-8 fade-in">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold mb-2">Quiz Completed!</h2>
+                <p class="text-slate-500 dark:text-slate-400 mb-6">Here is how you performed.</p>
+                
+                <div class="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-100 dark:border-slate-700 mb-8 inline-block">
+                    <div class="text-5xl font-black text-blue-600 dark:text-blue-400 mb-2" id="final-score">0 / 10</div>
+                    <div id="score-message" class="font-medium"></div>
+                </div>
+
+                <button id="restart-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-colors duration-200 shadow-md">
+                    Try Again
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "The Endoplasmic Reticulum (ER) is bound by what type of membrane structure?",
+                options: [
+                    { text: "A single membrane", isCorrect: true, rationale: "The ER is enclosed by one continuous lipid bilayer." },
+                    { text: "A double membrane", isCorrect: false, rationale: "Organelles like mitochondria and the nucleus have double membranes, whereas the ER has only one." },
+                    { text: "A triple membrane", isCorrect: false, rationale: "Triple membranes are not a standard feature of cellular organelles." },
+                    { text: "It lacks a membrane", isCorrect: false, rationale: "The ER is a membrane-bound organelle, which is a defining characteristic of eukaryotic cells." }
+                ]
+            },
+            {
+                question: "What is the continuous internal space enclosed by the ER membrane called?",
+                options: [
+                    { text: "The matrix", isCorrect: false, rationale: "The matrix usually refers to the innermost compartment of a mitochondrion." },
+                    { text: "The lumen or cisternal space", isCorrect: true, rationale: "These terms describe the interior cavity that is separated from the rest of the cytoplasm by the ER membrane." },
+                    { text: "The stroma", isCorrect: false, rationale: "The stroma is the fluid-filled space surrounding the thylakoids in chloroplasts." },
+                    { text: "The nucleoplasm", isCorrect: false, rationale: "This is the substance found within the nucleus, not the internal space of the ER." }
+                ]
+            },
+            {
+                question: "The membrane of the Endoplasmic Reticulum is directly continuous with which of the following cellular structures?",
+                options: [
+                    { text: "The nuclear membrane", isCorrect: true, rationale: "The outer layer of the nuclear envelope directly extends into the folded network of the ER membrane." },
+                    { text: "The mitochondrial membrane", isCorrect: false, rationale: "While the ER can communicate with mitochondria, their membranes are not directly physically continuous in the same way." },
+                    { text: "The lysosomal membrane", isCorrect: false, rationale: "Lysosomes are separate vesicles, though their enzymes originally come from the ER via the Golgi." },
+                    { text: "The chloroplast membrane", isCorrect: false, rationale: "Chloroplasts are distinct organelles with their own membrane systems, separate from the ER network." }
+                ]
+            },
+            {
+                question: "According to the provided text, which two structures does the ER membrane interact with?",
+                options: [
+                    { text: "The mitochondria and lysosomes", isCorrect: false, rationale: "While interactions occur, the specific text highlights its relationship with the plasma membrane and Golgi." },
+                    { text: "The nucleus and nucleolus", isCorrect: false, rationale: "The ER is continuous with the nuclear membrane, but it interacts with other specific components for transport." },
+                    { text: "The plasma membrane and Golgi apparatus", isCorrect: true, rationale: "The ER frequently exchanges materials and maintains connections with both the cell's outer boundary and its sorting center." },
+                    { text: "The ribosomes and vacuoles", isCorrect: false, rationale: "Ribosomes attach to the ER, but the plasma membrane and Golgi are the distinct membrane systems mentioned as interacting partners." }
+                ]
+            },
+            {
+                question: "The ER divides the intracellular space into which two primary compartments?",
+                options: [
+                    { text: "Cytosolic and Nuclear", isCorrect: false, rationale: "This division separates the nucleus from the cytoplasm, not the specific compartments created by the ER membrane." },
+                    { text: "Luminal and Extraluminal", isCorrect: true, rationale: "These terms differentiate the space trapped inside the ER's folds from the rest of the cell's cytoplasm." },
+                    { text: "Intracellular and Extracellular", isCorrect: false, rationale: "The plasma membrane divides the inside of the cell from the outside environment." },
+                    { text: "Matrix and Intermembrane space", isCorrect: false, rationale: "These are the distinct compartments found specifically within mitochondria." }
+                ]
+            },
+            {
+                question: "In the context of the Endoplasmic Reticulum, what does the 'Luminal compartment' specifically refer to?",
+                options: [
+                    { text: "The space inside the ER", isCorrect: true, rationale: "The lumen represents the internal, enclosed environment created by the organelle's surrounding membrane." },
+                    { text: "The space surrounding the cytoplasm", isCorrect: false, rationale: "The cytoplasm surrounding the ER falls under a different classification." },
+                    { text: "The space inside the nucleus", isCorrect: false, rationale: "This space is the nucleoplasm, separate from the ER's interior." },
+                    { text: "The space between the ER and the Golgi", isCorrect: false, rationale: "This is part of the general cytoplasmic space where transport vesicles travel." }
+                ]
+            },
+            {
+                question: "What is the 'Extraluminal compartment' in relation to the ER?",
+                options: [
+                    { text: "The space inside the ER", isCorrect: false, rationale: "The interior space is defined as the luminal compartment." },
+                    { text: "The interior of the Golgi apparatus", isCorrect: false, rationale: "The Golgi has its own separate lumen." },
+                    { text: "The surrounding cytoplasm", isCorrect: true, rationale: "This represents all the intracellular space that is physically located outside of the ER's internal cavity." },
+                    { text: "The space within the nuclear envelope", isCorrect: false, rationale: "This is a distinct space, although the outer nuclear membrane is continuous with the ER." }
+                ]
+            },
+            {
+                question: "Which term best describes the physical nature of the ER's internal space (lumen)?",
+                options: [
+                    { text: "Continuous", isCorrect: true, rationale: "The network of tubules and sacs is interconnected, forming a single, unbroken internal chamber." },
+                    { text: "Fragmented", isCorrect: false, rationale: "If it were broken into isolated pieces, materials could not easily flow through the organelle." },
+                    { text: "Segmented", isCorrect: false, rationale: "The space is not divided into distinct, blocked-off sections." },
+                    { text: "Isolated", isCorrect: false, rationale: "The space forms a vast network rather than being physically isolated from itself." }
+                ]
+            },
+            {
+                question: "If a protein is floating freely in the general cytoplasm, which ER-defined compartment is it located in?",
+                options: [
+                    { text: "Luminal compartment", isCorrect: false, rationale: "The protein would need to be physically inside the ER's membrane network to be in this compartment." },
+                    { text: "Extraluminal compartment", isCorrect: true, rationale: "Any component of the cytoplasm that is not enclosed within the ER's membrane is considered to be in the space outside the lumen." },
+                    { text: "Cisternal space", isCorrect: false, rationale: "This is simply another name for the luminal compartment, which is inside the ER." },
+                    { text: "Nuclear compartment", isCorrect: false, rationale: "This compartment is confined strictly within the nuclear envelope." }
+                ]
+            },
+            {
+                question: "What is another term used interchangeably with 'lumen' when describing the internal space of the ER?",
+                options: [
+                    { text: "Cisternal space", isCorrect: true, rationale: "Because the ER is made up of flattened sacs called cisternae, the space inside them is often given this name." },
+                    { text: "Cytosol", isCorrect: false, rationale: "This is the fluid portion of the cytoplasm outside of the organelles." },
+                    { text: "Matrix", isCorrect: false, rationale: "This term is predominantly reserved for the inner space of mitochondria." },
+                    { text: "Vesicular space", isCorrect: false, rationale: "While the ER creates vesicles, the large continuous network itself uses a different term for its interior." }
+                ]
+            }
+        ];
+
+        // Shuffle options for each question so correct answer isn't always in same spot
+        quizData.forEach(q => {
+            q.options.sort(() => Math.random() - 0.5);
+        });
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // DOM Elements
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackRationale = document.getElementById('feedback-rationale');
+        const progressBar = document.getElementById('progress-bar');
+        const finalScore = document.getElementById('final-score');
+        const scoreMessage = document.getElementById('score-message');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function initQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizScreen.classList.remove('hidden');
+            resultsScreen.classList.add('hidden');
+            updateScoreDisplay();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            nextBtn.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            
+            const currentQ = quizData[currentQuestionIndex];
+            
+            // Update UI
+            questionText.textContent = currentQ.question;
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+            progressBar.style.width = `${((currentQuestionIndex) / quizData.length) * 100}%`;
+
+            // Render options
+            optionsContainer.innerHTML = '';
+            currentQ.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 dark:hover:border-blue-500 transition-all duration-200 font-medium text-slate-700 dark:text-slate-200 focus:outline-none';
+                btn.textContent = option.text;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(index, selectedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const currentQ = quizData[currentQuestionIndex];
+            const isCorrect = currentQ.options[index].isCorrect;
+
+            // Update Score
+            if (isCorrect) {
+                score++;
+                updateScoreDisplay();
+            }
+
+            // Style buttons to show correct/incorrect
+            const allBtns = optionsContainer.querySelectorAll('button');
+            allBtns.forEach((btn, i) => {
+                btn.disabled = true; // Prevent further clicks
+                btn.classList.remove('hover:border-blue-500', 'hover:bg-blue-50', 'dark:hover:bg-blue-900/20');
+                
+                if (currentQ.options[i].isCorrect) {
+                    btn.classList.add('border-green-500', 'bg-green-50', 'dark:bg-green-900/20', 'text-green-800', 'dark:text-green-200');
+                    // Add checkmark
+                    btn.innerHTML = `<div class="flex justify-between items-center w-full">
+                        <span>${currentQ.options[i].text}</span>
+                        <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </div>`;
+                } else if (i === index && !isCorrect) {
+                    btn.classList.add('border-red-500', 'bg-red-50', 'dark:bg-red-900/20', 'text-red-800', 'dark:text-red-200');
+                    // Add cross
+                    btn.innerHTML = `<div class="flex justify-between items-center w-full">
+                        <span>${currentQ.options[i].text}</span>
+                        <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </div>`;
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // Show Feedback
+            feedbackContainer.classList.remove('hidden', 'bg-green-100', 'border-green-300', 'text-green-800', 'bg-red-100', 'border-red-300', 'text-red-800', 'dark:bg-green-900/40', 'dark:border-green-800', 'dark:bg-red-900/40', 'dark:border-red-800');
+            
+            if (isCorrect) {
+                feedbackContainer.classList.add('bg-green-100', 'border-green-300', 'text-green-900', 'dark:bg-green-900/40', 'dark:border-green-800', 'dark:text-green-100');
+                feedbackTitle.textContent = 'Correct!';
+            } else {
+                feedbackContainer.classList.add('bg-red-100', 'border-red-300', 'text-red-900', 'dark:bg-red-900/40', 'dark:border-red-800', 'dark:text-red-100');
+                feedbackTitle.textContent = 'Incorrect';
+            }
+            feedbackRationale.textContent = currentQ.options[index].rationale;
+
+            // Show Next button
+            nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? 'Finish Quiz' : 'Next Question';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function updateScoreDisplay() {
+            scoreDisplay.textContent = `Score: ${score}`;
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            progressBar.style.width = '100%';
+            
+            finalScore.textContent = `${score} / ${quizData.length}`;
+            
+            const percentage = (score / quizData.length) * 100;
+            if (percentage === 100) {
+                scoreMessage.textContent = "Perfect! You have mastered the ER!";
+                scoreMessage.className = "font-medium text-green-600 dark:text-green-400";
+            } else if (percentage >= 70) {
+                scoreMessage.textContent = "Great job! You know your organelles well.";
+                scoreMessage.className = "font-medium text-blue-600 dark:text-blue-400";
+            } else {
+                scoreMessage.textContent = "Good effort. Reviewing the notes might help!";
+                scoreMessage.className = "font-medium text-orange-600 dark:text-orange-400";
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            initQuiz();
+        });
+
+        // Start Quiz
+        initQuiz();
+    </script>
+</body>
+</html>
